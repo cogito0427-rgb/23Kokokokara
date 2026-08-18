@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語学習システム - 初級Ⅰ</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎌 日本語学習システム</h1>
+            <p class="subtitle">初級Ⅰ 文法学習</p>
+            <div class="level-navigation">
+                <a href="../index.html" class="level-link">← トップページへ</a>
+                <a href="lesson-index.html" class="level-link">〇課〇日インデックス</a>
+                <a href="../japanese-learning-service-2/index.html" class="level-link">初級Ⅱへ →</a>
+            </div>
+        </header>
+
+        <!-- 文法一覧ページ -->
+        <div id="grammarListPage" class="page active">
+            <div class="filter-section">
+                <h2>文法一覧（全110項目）</h2>
+                <div class="lesson-filter">
+                    <button class="filter-btn active" data-lesson="all">全て</button>
+                    <button class="filter-btn" data-lesson="1">第1課</button>
+                    <button class="filter-btn" data-lesson="2">第2課</button>
+                    <button class="filter-btn" data-lesson="3">第3課</button>
+                    <button class="filter-btn" data-lesson="4">第4課</button>
+                    <button class="filter-btn" data-lesson="5">第5課</button>
+                    <button class="filter-btn" data-lesson="6">第6課</button>
+                    <button class="filter-btn" data-lesson="7">第7課</button>
+                    <button class="filter-btn" data-lesson="8">第8課</button>
+                    <button class="filter-btn" data-lesson="9">第9課</button>
+                    <button class="filter-btn" data-lesson="10">第10課</button>
+                    <button class="filter-btn" data-lesson="11">第11課</button>
+                    <button class="filter-btn" data-lesson="12">第12課</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="文法を検索...">
+                </div>
+                <div class="connection-filter">
+                    <label for="connectionSelect">接続：</label>
+                    <select id="connectionSelect">
+                        <option value="all">全て</option>
+                        <option value="名詞">名詞</option>
+                        <option value="動詞ます形">動詞ます形</option>
+                        <option value="動詞て形">動詞て形</option>
+                        <option value="動詞辞書形">動詞辞書形</option>
+                        <option value="動詞ない形">動詞ない形</option>
+                        <option value="動詞普通形">動詞普通形</option>
+                        <option value="動詞た形">動詞た形</option>
+                        <option value="い形容詞">い形容詞</option>
+                        <option value="な形容詞">な形容詞</option>
+                    </select>
+                </div>
+                <div class="usage-filter">
+                    <label for="usageSelect">用法：</label>
+                    <select id="usageSelect">
+                        <option value="all">全て</option>
+                        <option value="基本文型">基本文型</option>
+                        <option value="所有表現">所有表現</option>
+                        <option value="疑問文">疑問文</option>
+                        <option value="移動表現">移動表現</option>
+                        <option value="時制">時制</option>
+                        <option value="価格表現">価格表現</option>
+                        <option value="指示語">指示語</option>
+                        <option value="数量表現">数量表現</option>
+                        <option value="依頼">依頼</option>
+                        <option value="存在表現">存在表現</option>
+                        <option value="位置関係">位置関係</option>
+                        <option value="形容詞">形容詞</option>
+                        <option value="名詞修飾">名詞修飾</option>
+                        <option value="名詞の代用">名詞の代用</option>
+                        <option value="手段">手段</option>
+                        <option value="時間表現">時間表現</option>
+                        <option value="同行者">同行者</option>
+                        <option value="所属・詳細">所属・詳細</option>
+                        <option value="格助詞（を）">格助詞（を）</option>
+                        <option value="格助詞（から〜まで）">格助詞（から〜まで）</option>
+                        <option value="格助詞（が）">格助詞（が）</option>
+                        <option value="勧誘・提案">勧誘・提案</option>
+                        <option value="目的">目的</option>
+                        <option value="不確定表現">不確定表現</option>
+                        <option value="決定">決定</option>
+                        <option value="場所表現">場所表現</option>
+                        <option value="希望">希望</option>
+                        <option value="例示">例示</option>
+                        <option value="過去">過去</option>
+                        <option value="質問">質問</option>
+                        <option value="理由">理由</option>
+                        <option value="否定">否定</option>
+                        <option value="程度">程度</option>
+                        <option value="比較">比較</option>
+                        <option value="普通形">普通形</option>
+                        <option value="動詞活用">動詞活用</option>
+                        <option value="勧誘">勧誘</option>
+                        <option value="禁止">禁止</option>
+                        <option value="許可">許可</option>
+                        <option value="進行形">進行形</option>
+                        <option value="完了">完了</option>
+                        <option value="好悪・能力">好悪・能力</option>
+                        <option value="逆接">逆接</option>
+                        <option value="授受表現">授受表現</option>
+                        <option value="提案・申し出">提案・申し出</option>
+                        <option value="原因・理由">原因・理由</option>
+                        <option value="方法">方法</option>
+                        <option value="動作の順序">動作の順序</option>
+                        <option value="順序">順序</option>
+                        <option value="試行">試行</option>
+                        <option value="思考・推量">思考・推量</option>
+                        <option value="状態の持続">状態の持続</option>
+                        <option value="居住・知得">居住・知得</option>
+                        <option value="形容詞の接続">形容詞の接続</option>
+                        <option value="出身表現">出身表現</option>
+                        <option value="人物の特定">人物の特定</option>
+                        <option value="主題と添加">主題と添加</option>
+                        <option value="日付表現">日付表現</option>
+                        <option value="出身・所在">出身・所在</option>
+                    </select>
+                </div>
+            </div>
+            <div id="grammarList" class="grammar-list"></div>
+        </div>
+
+        <!-- 文法詳細ページ -->
+        <div id="grammarDetailPage" class="page">
+            <button class="back-btn" id="backToList">← 文法一覧に戻る</button>
+            <div id="grammarDetail" class="grammar-detail"></div>
+        </div>
+
+        <!-- 練習ページ -->
+        <div id="practicePage" class="page">
+            <button class="back-btn" id="backToDetail">← 文法詳細に戻る</button>
+            <div id="practiceContent" class="practice-content"></div>
+        </div>
+
+        <!-- 動画モーダル -->
+        <div id="videoModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" id="closeVideoModal">&times;</span>
+                <div id="videoContainer" class="video-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="grammar-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

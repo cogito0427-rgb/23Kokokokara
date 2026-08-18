@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語能力試験システム</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; font-size: 28px; }
+        .level-selection { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .level-btn { padding: 12px 24px; border: 2px solid #667eea; background: white; color: #667eea; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s; }
+        .level-btn:hover { background: #667eea; color: white; }
+        .level-btn.selected { background: #667eea; color: white; }
+        .student-input { margin-bottom: 30px; text-align: center; }
+        .student-input input { padding: 12px 20px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; width: 300px; text-align: center; }
+        .student-input input:focus { outline: none; border-color: #667eea; }
+        .student-select { margin-bottom: 20px; text-align: center; }
+        .student-select select { padding: 12px 20px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; width: 300px; text-align: center; }
+        .exam-section { display: none; }
+        .exam-section.active { display: block; }
+        .question-card { background: #f8f9fa; border-radius: 15px; padding: 25px; margin-bottom: 20px; border-left: 5px solid #667eea; }
+        .question-card.correct { border-left-color: #28a745; background: #d4edda; }
+        .question-card.incorrect { border-left-color: #dc3545; background: #f8d7da; }
+        .question-category { display: inline-block; background: #667eea; color: white; padding: 5px 15px; border-radius: 15px; font-size: 12px; margin-bottom: 10px; }
+        .question-text { font-size: 18px; color: #333; margin-bottom: 15px; line-height: 1.6; }
+        .answer-input { width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; }
+        .answer-input:focus { outline: none; border-color: #667eea; }
+        .submit-btn { width: 100%; padding: 15px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: background 0.3s; }
+        .submit-btn:hover { background: #5568d3; }
+        .results-section { display: none; }
+        .results-section.active { display: block; }
+        .score-summary { text-align: center; margin-bottom: 30px; }
+        .total-score { font-size: 48px; font-weight: bold; color: #667eea; }
+        .score-label { font-size: 18px; color: #666; }
+        .time-display { font-size: 20px; color: #666; margin-top: 10px; }
+        .chart-container { max-width: 500px; margin: 0 auto 30px; }
+        .weakness-section { background: #fff3cd; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .weakness-section h3 { color: #856404; margin-bottom: 15px; }
+        .weakness-item { background: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #ffc107; }
+        .study-plan { background: #d1ecf1; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .study-plan h3 { color: #0c5460; margin-bottom: 15px; }
+        .day-plan { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #17a2b8; }
+        .day-plan strong { color: #17a2b8; }
+        .day-plan-details { margin-top: 8px; font-size: 14px; color: #555; line-height: 1.5; }
+        .restart-btn { width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: background 0.3s; }
+        .restart-btn:hover { background: #218838; }
+        .progress-bar { width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #667eea; transition: width 0.3s; }
+        .question-counter { text-align: center; color: #666; margin-bottom: 15px; }
+        .history-section { display: none; margin-top: 30px; }
+        .history-section.active { display: block; }
+        .history-btn { background: #ffc107; color: #333; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 20px; }
+        .history-btn:hover { background: #e0a800; }
+        .history-list { background: #f8f9fa; border-radius: 15px; padding: 20px; margin-top: 20px; }
+        .history-item { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #667eea; cursor: pointer; transition: background 0.3s; }
+        .history-item:hover { background: #f0f0f0; }
+        .history-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .history-item-score { font-size: 24px; font-weight: bold; color: #667eea; }
+        .history-item-date { font-size: 14px; color: #666; }
+        .history-item-details { font-size: 14px; color: #555; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+        .delete-btn:hover { background: #c82333; }
+        .answer-review { background: #f8f9fa; border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .answer-review h3 { color: #333; margin-bottom: 15px; }
+        .answer-review-item { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #667eea; }
+        .answer-review-item.correct { border-left-color: #28a745; }
+        .answer-review-item.incorrect { border-left-color: #dc3545; }
+        .answer-review-question { font-weight: bold; margin-bottom: 5px; }
+        .answer-review-response { margin-bottom: 5px; }
+        .answer-review-correct { color: #28a745; font-size: 14px; }
+        .answer-review-incorrect { color: #dc3545; font-size: 14px; }
+        .answer-review-expected { color: #666; font-size: 14px; font-style: italic; }
+        .question-hint { color: #666; font-size: 14px; margin-bottom: 15px; font-style: italic; }
+        .answer-container { margin-top: 15px; }
+        .navigation-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+        .nav-btn { flex: 1; padding: 12px 20px; border: 2px solid #667eea; background: white; color: #667eea; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.3s; }
+        .nav-btn:hover { background: #667eea; color: white; }
+        .nav-btn:disabled { background: #ccc; border-color: #ccc; color: #666; cursor: not-allowed; }
+        .nav-btn:last-child { background: #667eea; color: white; }
+        .nav-btn:last-child:hover { background: #5568d3; }
+        .weakness-severity { font-size: 13px; margin-top: 5px; color: #666; }
+        .export-import-buttons { display: flex; gap: 10px; margin-top: 15px; justify-content: center; }
+        .export-btn, .import-btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .export-btn { background: #28a745; color: white; }
+        .export-btn:hover { background: #218838; }
+        .import-btn { background: #17a2b8; color: white; }
+        .import-btn:hover { background: #138496; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎌 日本語能力試験システム</h1>
+        <div id="studentInput" class="student-input">
+            <input type="text" id="studentName" placeholder="学生名を入力してください">
+            <button class="submit-btn" id="startBtn" style="width: auto; margin-top: 15px; padding: 12px 30px;">試験を開始</button>
+            <button class="history-btn" id="showHistoryBtn">履歴を表示</button>
+            <button class="history-btn" id="showAllHistoryBtn" style="background: #17a2b8; color: white;">全学生履歴</button>
+            <div class="export-import-buttons">
+                <button class="export-btn" id="exportBtn">📤 データエクスポート</button>
+                <button class="import-btn" id="importBtn">📥 データインポート</button>
+                <input type="file" id="fileInput" accept=".json">
+            </div>
+        </div>
+        <div id="studentSelect" class="student-select" style="display: none;">
+            <select id="existingStudent"><option value="">新しい学生を追加</option></select>
+            <button class="submit-btn" id="selectStudentBtn" style="width: auto; margin-top: 15px; padding: 12px 30px;">選択</button>
+            <button class="history-btn" id="backToInputBtn">戻る</button>
+        </div>
+        <div id="levelSelection" class="level-selection" style="display: none;">
+            <button class="level-btn" data-level="N5">N5</button>
+            <button class="level-btn" data-level="N4">N4</button>
+            <button class="level-btn" data-level="N3">N3</button>
+            <button class="level-btn" data-level="N2">N2</button>
+            <button class="level-btn" data-level="N1">N1</button>
+        </div>
+        <div id="examSection" class="exam-section">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="question-counter" id="questionCounter"></div>
+            <div class="time-display" id="timeDisplay">経過時間: 0分0秒</div>
+            <div id="questionsContainer"></div>
+            <button class="submit-btn" id="submitBtn">回答を送信</button>
+        </div>
+        <div id="resultsSection" class="results-section">
+            <div class="score-summary">
+                <div class="total-score" id="totalScore">0%</div>
+                <div class="score-label" id="studentNameDisplay"></div>
+                <div class="score-label" id="levelDisplay"></div>
+                <div class="time-display" id="finalTimeDisplay"></div>
+            </div>
+            <div class="chart-container"><canvas id="radarChart"></canvas></div>
+            <div class="answer-review"><h3>📝 回答レビュー</h3><div id="answerReviewList"></div></div>
+            <div class="weakness-section"><h3>📊 苦手分野分析</h3><div id="weaknessList"></div></div>
+            <div class="study-plan"><h3>📚 15日学習プラン</h3><div id="studyPlanList"></div></div>
+            <button class="restart-btn" id="restartBtn">もう一度試験を受ける</button>
+        </div>
+        <div id="historySection" class="history-section">
+            <h2>📋 試験履歴</h2>
+            <div id="historyList" class="history-list"></div>
+            <button class="restart-btn" id="backBtn">戻る</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
